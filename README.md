@@ -8,20 +8,15 @@ episcout provides lower-level helper functions and specification-first workflows
 
 ## Install
 
-Install the published 0.5.0 release from GitHub:
+Install the current `master` source from GitHub and require version 0.5.0 or later:
 
 ```r
 install.packages("devtools")
-devtools::install_github("AntonioJBT/episcout@0.5.0")
-```
-
-The immutable 0.4.1 tag retains `Version: 0.4.0` in its `DESCRIPTION`. Published history is preserved; the 0.5.0 tag declares `Version: 0.5.0`, and current `master` uses development version `0.5.0.9000`.
-
-Install from `master` only when you deliberately need the current development version:
-
-```r
 devtools::install_github("AntonioJBT/episcout")
+stopifnot(utils::packageVersion("episcout") >= numeric_version("0.5.0"))
 ```
+
+The immutable 0.4.1 tag retains `Version: 0.4.0` in its `DESCRIPTION`, and the 0.5.0 tag declares `Version: 0.5.0`. Published history remains available through those tags; the default installation follows the current development line on `master`.
 
 ## Choose a workflow
 
