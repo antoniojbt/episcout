@@ -8,6 +8,12 @@ Treat the user's stated end goal, required deliverables, and stop condition as t
 
 Never use package conventions, specifications, GitHub records, workflows, tests, snapshots, schemas, implementation constraints, or internal consistency to override a higher-priority instruction or silently alter that contract. If a higher-priority instruction requires a limit, surface the conflict; otherwise obtain the user's explicit agreement before changing the end goal.
 
+## Dependency version policy
+
+- Default every version requirement for dependencies, runtimes, actions, images, and development tools to an open-ended minimum written as `>=<minimum-version>`.
+- Apply this whenever the target syntax supports ranges, including manifests, install, setup and bootstrap commands, CI and container configuration, examples, and generated templates. Replace exact pins and upper bounds in any in-scope editable source; do not introduce `==`, `~=`, exact tags or revisions, or maximum-version caps.
+- Generated lockfiles may record exact resolved versions, but they do not override the `>=` requirement in their source manifests. If a required format cannot express a range, document that unavoidable exception and do not treat its exact selector as the repository's default policy.
+
 ## Start here
 
 Consult `PROJECT_MAP.md` when current, then inspect the relevant functions, callers, tests, documentation, configuration, `scripts/`, and CI workflow before changing behaviour or adding a helper command. Treat `future/`, `archive/`, and `legacy/` as planning or historical evidence, not current package behaviour.
