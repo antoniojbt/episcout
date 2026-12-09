@@ -99,7 +99,13 @@ epi_sec_pseudonym <- function(participant_id,
   )
 
   if (!is.null(bridge_path)) {
-    utils::write.csv(bridge, file = bridge_path, row.names = FALSE)
+    exported_bridge <- bridge
+    if (is.double(participant_id) && !is.object(participant_id)) {
+      exported_bridge$participant_id <- trimws(formatC(
+        participant_id, digits = 17L, format = "g", decimal.mark = "."
+      ))
+    }
+    utils::write.csv(exported_bridge, file = bridge_path, row.names = FALSE)
   }
 
   bridge
