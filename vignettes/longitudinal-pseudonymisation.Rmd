@@ -721,6 +721,9 @@ PostgreSQL grants, retention, backup and restore controls, logging and decisions
 
 | Symptom | What it means | Exact next action |
 |---|---|---|
+| Linkage metadata are missing `output_action` | The saved column specification uses the old policy fields. | Rebuild the columns from the scaffold in section 5. Set the declared identifier to `pseudonymise`. For each former `retain_restricted` column, confirm with its owner whether to `retain` or `drop`. |
+| A constructor reports an unexpected `validation_status` column | The saved linkage tables, crosswalks or identity-universe sources use an older schema. | Remove that column and rebuild the relevant specification. |
+| A pseudonymisation call using `sensitive_issues` fails | The diagnostics argument and result field have changed. | Omit the argument for value-free diagnostics. To inspect identifier values, set `include_issue_values = TRUE` and read `result$issue_values`. Name all arguments after `existing`. |
 | Registry audit returns `initialisation_required` | The existing schema contains no registry objects. | Run registry initialisation with `mode = "apply"` if a new registry is required. |
 | Registry audit returns `migration_required` | A complete version-1 registry can be upgraded without changing assignments. | Back up through the caller's normal process, then rerun initialisation with `mode = "apply"`. |
 | Registry audit returns `incompatible` | One or more registry objects has the wrong relation kind or structure. | Inspect the registry structure and use a separate recovery operation; do not edit registry rows manually. |
