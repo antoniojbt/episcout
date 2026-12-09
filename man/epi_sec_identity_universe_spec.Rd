@@ -26,7 +26,7 @@ Create a deterministic, value-free contract for an exact identifier-universe ope
 \details{
 At least two unique ordinary-table declarations are required, all in one identity namespace, with non-empty provenance. This function validates portable metadata only; database relation, type and regular-expression checks occur in \code{\link[=epi_sec_identity_universe_db]{epi_sec_identity_universe_db()}}. The universe represents distinct observed identifiers under the declared exact rule and does not perform entity resolution.
 
-For one development cycle, the former exact six-column source schema is accepted with a deprecation warning. Its \code{validation_status} column is ignored regardless of value and is not retained in the version-2 object. Other extra columns remain errors.
+Remove \code{validation_status} from older source declarations and rebuild saved version-1 specifications with this constructor.
 }
 \seealso{
 \code{\link[=epi_sec_identity_universe_db]{epi_sec_identity_universe_db()}}, \code{\link[=epi_sec_linkage_spec]{epi_sec_linkage_spec()}}, \code{\link[=epi_sec_identity_registry_init]{epi_sec_identity_registry_init()}}

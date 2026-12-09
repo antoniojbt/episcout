@@ -30,7 +30,7 @@ Read and validate a metadata-only linkage contract for PostgreSQL pseudonymisati
 \details{
 Exactly one row in \code{tables} must set \code{can_enrol = TRUE}. Set \code{one_row_per_entity = TRUE} only when the requested output has one record per entity. Otherwise, declare ordered record-key columns or deliberately leave that table without a record key. Exactly the declared \code{id_column} must use \code{output_action = "pseudonymise"}; record-key columns must use \code{retain}. Crosswalk rows name PostgreSQL relations and columns; source identifier values must not be placed in this portable specification.
 
-For one development cycle, exact legacy component schemas are accepted with one deprecation warning. Legacy \code{validation_status} and \code{privacy_class} values are ignored; executable actions map from \code{bridge}, \code{retain}, \code{retain_restricted} and \code{drop}. \code{review} and \code{derive} cannot be converted. Returned objects always use the new schemas.
+To migrate older metadata, remove \code{validation_status} from tables and crosswalks. Replace the legacy column policy fields with an explicit \code{output_action}. Review each former \code{retain_restricted} column with its owner before choosing whether to retain or drop it.
 
 Validation errors indicate malformed or structurally inconsistent metadata and do not write anything. A valid specification defines a technical operation; it does not establish that identities match or decide whether an output may be used or disclosed. See \code{vignette("longitudinal-pseudonymisation")} for preparation, inspection and recovery guidance.
 }
@@ -40,6 +40,8 @@ Validation errors indicate malformed or structurally inconsistent metadata and d
 Other longitudinal pseudonymisation:
 \code{\link[=epi_sec_alias_db]{epi_sec_alias_db()}},
 \code{\link[=epi_sec_alias_spec]{epi_sec_alias_spec()}},
+\code{\link[=epi_sec_identifier_spec]{epi_sec_identifier_spec()}},
+\code{\link[=epi_sec_identity_registry_import]{epi_sec_identity_registry_import()}},
 \code{\link[=epi_sec_identity_registry_init]{epi_sec_identity_registry_init()}},
 \code{\link[=epi_sec_identity_universe_db]{epi_sec_identity_universe_db()}},
 \code{\link[=epi_sec_identity_universe_spec]{epi_sec_identity_universe_spec()}},

@@ -194,45 +194,23 @@ test_that("old three-component linkage calls fail with migration guidance", {
   )
 })
 
-test_that("exact legacy linkage schemas receive a syntax-only adapter", {
-  tables <- transform(make_linkage_tables(), validation_status = c("pending", NA_character_))
+test_that("linkage rejects each superseded component independently", {
+  tables <- make_linkage_tables()
   columns <- make_linkage_columns()
-  columns$analytic_action <- ifelse(
-    columns$output_action == "pseudonymise", "bridge", "retain_restricted"
+  legacy_tables <- transform(tables, validation_status = "confirmed")
+  legacy_crosswalks <- transform(make_linkage_crosswalks(), validation_status = "confirmed")
+  legacy_columns <- transform(
+    columns, output_action = NULL, privacy_class = "restricted",
+    analytic_action = "retain_restricted", validation_status = "confirmed"
   )
-  columns$analytic_action[columns$source_column == "event_sequence"] <- "retain"
-  columns$analytic_action[columns$source_column == "entity_kind"] <- "drop"
-  columns$output_action <- NULL
-  columns$privacy_class <- c(NA_character_, "sensitive", "other", "", "direct_identifier")
-  columns$validation_status <- c("pending", "confirmed", NA_character_, "unreviewed", "other")
-  columns <- columns[c(
-    "source_schema", "source_table", "source_column", "privacy_class",
-    "analytic_action", "validation_status"
-  )]
-  crosswalks <- transform(make_linkage_crosswalks(), validation_status = NA_character_)
-
-  expect_warning(
-    spec <- epi_sec_linkage_spec(
-      tables,
-      columns,
-      make_linkage_record_keys(),
-      crosswalks
-    ),
-    "deprecated and ignored"
-  )
-  expect_named(spec$tables, names(make_linkage_tables()))
-  expect_named(spec$columns, names(make_linkage_columns()))
-  expect_named(spec$crosswalks, names(make_linkage_crosswalks()))
-  expect_identical(
-    spec$columns$output_action,
-    c("pseudonymise", "drop", "pseudonymise", "retain", "retain")
-  )
-
-  columns$analytic_action[[2]] <- "review"
+  expect_error(epi_sec_linkage_spec(legacy_tables, columns), "tables.*unexpected.*validation_status")
+  expect_error(epi_sec_linkage_spec(tables, legacy_columns), "columns.*missing.*output_action")
   expect_error(
-    epi_sec_linkage_spec(tables, columns, crosswalks = crosswalks),
-    "review, derive and other actions cannot be converted"
+    epi_sec_linkage_spec(tables, columns, crosswalks = legacy_crosswalks),
+    "crosswalks.*unexpected.*validation_status"
   )
+  columns$output_action[[2]] <- "retain_restricted"
+  expect_error(epi_sec_linkage_spec(tables, columns), "output_action must be")
 })
 
 test_that("linkage table decisions are explicit", {

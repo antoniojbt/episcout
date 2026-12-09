@@ -11,23 +11,12 @@ linkage_table_columns <- function() {
   )
 }
 
-linkage_legacy_table_columns <- function() {
-  c(linkage_table_columns(), "validation_status")
-}
-
 linkage_record_key_columns <- function() {
   c("source_schema", "source_table", "key_column", "key_order")
 }
 
 linkage_output_action_columns <- function() {
   c("source_schema", "source_table", "source_column", "output_action")
-}
-
-linkage_legacy_policy_columns <- function() {
-  c(
-    "source_schema", "source_table", "source_column",
-    "privacy_class", "analytic_action", "validation_status"
-  )
 }
 
 linkage_crosswalk_columns <- function() {
@@ -40,10 +29,6 @@ linkage_crosswalk_columns <- function() {
     "canonical_id_column",
     "provenance"
   )
-}
-
-linkage_legacy_xwalk_columns <- function() {
-  c(linkage_crosswalk_columns(), "validation_status")
 }
 
 #' Create a longitudinal linkage metadata scaffold
@@ -142,7 +127,7 @@ epi_sec_linkage_scaffold <- function(dictionary, tables = NULL) {
 #'
 #' @details Exactly one row in `tables` must set `can_enrol = TRUE`. Set `one_row_per_entity = TRUE` only when the requested output has one record per entity. Otherwise, declare ordered record-key columns or deliberately leave that table without a record key. Exactly the declared `id_column` must use `output_action = "pseudonymise"`; record-key columns must use `retain`. Crosswalk rows name PostgreSQL relations and columns; source identifier values must not be placed in this portable specification.
 #'
-#' For one development cycle, exact legacy component schemas are accepted with one deprecation warning. Legacy `validation_status` and `privacy_class` values are ignored; executable actions map from `bridge`, `retain`, `retain_restricted` and `drop`. `review` and `derive` cannot be converted. Returned objects always use the new schemas.
+#' To migrate older metadata, remove `validation_status` from tables and crosswalks. Replace the legacy column policy fields with an explicit `output_action`. Review each former `retain_restricted` column with its owner before choosing whether to retain or drop it.
 #'
 #' Validation errors indicate malformed or structurally inconsistent metadata and do not write anything. A valid specification defines a technical operation; it does not establish that identities match or decide whether an output may be used or disclosed. See `vignette("longitudinal-pseudonymisation")` for preparation, inspection and recovery guidance.
 #'
@@ -164,16 +149,6 @@ epi_sec_linkage_spec <- function(tables,
   if (!is.null(crosswalks)) {
     crosswalks <- read_linkage_csv_or_data(crosswalks, "crosswalks")
   }
-  legacy <- normalise_legacy_linkage(tables, columns, crosswalks)
-  tables <- legacy$tables
-  columns <- legacy$columns
-  crosswalks <- legacy$crosswalks
-  if (legacy$used) {
-    warning(
-      "Legacy linkage confirmation/privacy fields are deprecated and ignored; use the neutral tables, columns output_action and crosswalk schemas.",
-      call. = FALSE
-    )
-  }
   tables <- validate_linkage_tables(tables)
   columns <- validate_linkage_actions(columns, tables)
   record_keys <- validate_linkage_record_keys(record_keys, tables, columns)
@@ -188,42 +163,6 @@ epi_sec_linkage_spec <- function(tables,
     ),
     class = c("epi_sec_linkage_spec", "list")
   )
-}
-
-normalise_legacy_linkage <- function(tables, columns, crosswalks) {
-  used <- FALSE
-  if (linkage_has_exact_columns(tables, linkage_legacy_table_columns())) {
-    tables <- tables[linkage_table_columns()]
-    used <- TRUE
-  }
-  if (linkage_has_exact_columns(columns, linkage_legacy_policy_columns())) {
-    legacy_actions <- as.character(columns$analytic_action)
-    supported <- c("bridge", "retain", "retain_restricted", "drop")
-    if (anyNA(legacy_actions) || any(!(legacy_actions %in% supported))) {
-      stop(
-        "Legacy columns analytic_action must be bridge, retain, retain_restricted or drop; review, derive and other actions cannot be converted.",
-        call. = FALSE
-      )
-    }
-    output_action <- c(
-      bridge = "pseudonymise",
-      retain = "retain",
-      retain_restricted = "retain",
-      drop = "drop"
-    )[legacy_actions]
-    columns <- data.frame(
-      columns[c("source_schema", "source_table", "source_column")],
-      output_action = unname(output_action),
-      stringsAsFactors = FALSE
-    )
-    used <- TRUE
-  }
-  if (!is.null(crosswalks) &&
-        linkage_has_exact_columns(crosswalks, linkage_legacy_xwalk_columns())) {
-    crosswalks <- crosswalks[linkage_crosswalk_columns()]
-    used <- TRUE
-  }
-  list(tables = tables, columns = columns, crosswalks = crosswalks, used = used)
 }
 
 linkage_has_exact_columns <- function(data, expected) {

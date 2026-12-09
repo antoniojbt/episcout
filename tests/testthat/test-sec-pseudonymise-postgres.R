@@ -71,6 +71,16 @@ pg_capture_conditions <- function(expr) {
   list(value = value, conditions = conditions)
 }
 
+test_that("removed diagnostic arguments fail before accessing the database", {
+  expect_error(epi_sec_pseudonymise_db(sensitive_issues = TRUE), "replace sensitive_issues with include_issue_values")
+  expect_error(
+    epi_sec_pseudonymise_db(NULL, NULL, NULL, "registry", "output", NULL, "audit",
+                            "entity_token", "report", "error", TRUE),
+    "positional argument after existing"
+  )
+  expect_error(epi_sec_pseudonymise_db(include_issue_values = NA), "must be TRUE or FALSE")
+})
+
 test_that("session lock cleanup retains only unlock errors", {
   attempts <- character()
   failed <- with_mocked_bindings(
@@ -706,7 +716,7 @@ test_that("live PostgreSQL workflow is stable, neutral, and atomic", {
     "issue_code", "severity", "stage", "source_schema", "source_table",
     "source_column", "n_affected", "message", "recommended_action"
   ))
-  expect_false("issue_values" %in% names(unmatched_default))
+  expect_false(any(c("issue_values", "sensitive_issues") %in% names(unmatched_default)))
   expect_false(grepl(
     source_ids[["unmatched"]],
     paste(capture.output(str(unmatched_default)), collapse = "\n"),
@@ -745,49 +755,7 @@ test_that("live PostgreSQL workflow is stable, neutral, and atomic", {
     collapse = "\n"
   )
   expect_true(grepl(source_ids[["unmatched"]], ordinary_display, fixed = TRUE))
-  expect_warning(
-    unmatched_legacy <- epi_sec_pseudonymise_db(
-      connection,
-      dictionary,
-      linkage,
-      schemas[["registry"]],
-      schemas[["output"]],
-      catalogues = catalogues,
-      mode = "audit",
-      sensitive_issues = TRUE
-    ),
-    "deprecated.*ordinary data"
-  )
-  expect_identical(unmatched_legacy$issue_values, unmatched_legacy$sensitive_issues)
-  expect_warning(
-    unmatched_legacy_false <- epi_sec_pseudonymise_db(
-      connection,
-      dictionary,
-      linkage,
-      schemas[["registry"]],
-      schemas[["output"]],
-      catalogues = catalogues,
-      mode = "audit",
-      sensitive_issues = FALSE
-    ),
-    "deprecated.*ordinary data"
-  )
-  expect_false("issue_values" %in% names(unmatched_legacy_false))
-  expect_false("sensitive_issues" %in% names(unmatched_legacy_false))
-  expect_error(
-    suppressWarnings(epi_sec_pseudonymise_db(
-      connection,
-      dictionary,
-      linkage,
-      schemas[["registry"]],
-      schemas[["output"]],
-      catalogues = catalogues,
-      mode = "audit",
-      sensitive_issues = TRUE,
-      include_issue_values = FALSE
-    )),
-    "must not conflict"
-  )
+  expect_false("sensitive_issues" %in% names(unmatched_values))
   DBI::dbExecute(
     connection,
     paste("DELETE FROM", events, "WHERE event_entity_code = $1"),
