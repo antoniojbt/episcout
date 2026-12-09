@@ -122,3 +122,17 @@ test_that("epi_stats_2x2_all performs tests on all valid columns", {
   expect_true("Gender" %in% result$variable)
   expect_false("SingleValue" %in% result$variable) # SingleValue should not be included
 })
+
+test_that("the selected method survives a large cell and pairs must be testable", {
+  counts <- matrix(c(101, 2, 1, 4), nrow = 2)
+  data <- data.frame(x = rep(c(0, 0, 1, 1), c(101, 1, 2, 4)),
+                     y = rep(c(0, 1, 0, 1), c(101, 1, 2, 4)))
+  expect_equal(epi_stats_contingency_2x2_test(data, "x", "y")$p.value,
+               stats::fisher.test(counts)$p.value)
+  expect_error(epi_stats_contingency_2x2_test(data, "x", "y", "bogus"), "arg")
+  incomplete <- data.frame(x = c(1, 1, 2, 2), y = c(1, 1, 1, NA),
+                           z = c(NA, NA, 1, 2))
+  expect_error(epi_stats_contingency_2x2_test(incomplete, "x", "y", "chisq.test"),
+               "at least two")
+  expect_warning(epi_stats_contingency_2x2_all(incomplete, "x"), "Omitted untestable pairs")
+})

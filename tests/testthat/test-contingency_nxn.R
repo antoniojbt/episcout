@@ -96,8 +96,7 @@ test_that("epi_stats_contingency_nxn handles edge cases", {
   single_level_data$Outcome <- "Yes"
   result <- epi_stats_contingency_nxn(single_level_data, dep_var = "Outcome", ind_vars = "Group")
   expect_true(is.data.frame(result))
-  expect_true(all(result$No == 0))
-  expect_true(all(result$perc_No == 0))
+  expect_false(any(c("No", "perc_No") %in% names(result)))
   expect_true(all(result$perc_Yes == 100))
 })
 
@@ -106,4 +105,16 @@ test_that("epi_stats_contingency_nxn sorts by the first dependent variable level
 
   # Check if sorting is done by "perc_Yes" in descending order
   expect_equal(result$perc_Yes, sort(result$perc_Yes, decreasing = TRUE))
+})
+
+test_that("categorical outcomes use observed denominators and declared levels", {
+  data <- data.frame(group = "A", outcome = c("well", "ill", "ill", NA))
+  summary <- epi_stats_contingency_nxn(data, "outcome", "group")
+  expect_named(summary, c("group", "well", "ill", "total", "perc_well", "perc_ill"))
+  expect_equal(unlist(summary[c("well", "ill", "total", "perc_well", "perc_ill")], use.names = FALSE),
+               c(1, 2, 3, 33.33, 66.67))
+  data$outcome <- factor(data$outcome, levels = c("well", "ill", "other"))
+  summary <- epi_stats_contingency_nxn(data, "outcome", "group")
+  expect_equal(summary$other, 0)
+  expect_equal(summary$perc_ill, 66.67)
 })

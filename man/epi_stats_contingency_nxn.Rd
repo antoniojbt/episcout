@@ -19,6 +19,11 @@ A data frame summarizing the relationships between the dependent variable and th
 \description{
 This function creates a summary table for a dependent variable and one or more independent variables. It calculates frequencies, reshapes the data into a wide format, and adds totals and percentages dynamically.
 }
+\details{
+Percentages use rows with observed outcomes and complete grouping values.
+Unused factor levels are retained. Groups with zero observed outcomes have
+missing percentages.
+}
 \examples{
 # Example dataset
 set.seed(42)

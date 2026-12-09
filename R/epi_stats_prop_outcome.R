@@ -76,7 +76,7 @@ epi_stats_prop_outcome <- function(df,
   prop_death <- round((pop_w_outcome / pop_at_risk), round_dig)
 
   # Print result
-  result <- sprintf("Proportion of deaths at %s: %s", analysis_window, prop_death)
+  result <- sprintf("Proportion with outcome at %s: %s", analysis_window, prop_death)
   print(result)
 
   # Return the proportion for further use
