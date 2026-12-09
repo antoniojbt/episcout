@@ -1,5 +1,9 @@
 # episcout News
 
+## Development version
+
+- Breaking change (#416). Removed `epi_clean_curp()` because its fixed century cutoff could return incorrect birth dates. Use `epi_clean_curp_audit(curp)$records$status` for local structural validity and `epi_clean_curp_audit(curp)$records$birth_date` for the derived date. The audit records also include `sex_code` and `birthplace_code` and omit the supplied CURP.
+
 ## 0.6.1
 
 - Preserved categorical codes with leading zeroes when validating PostgreSQL EDA summary tables and plot-data companions before report publication. Delivery reports now retain codes such as `01` without weakening checksum or aggregate-consistency checks.

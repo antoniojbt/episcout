@@ -52,6 +52,8 @@ Stable record statuses are `valid`, `invalid` and `missing`; checksum status is 
 
 ## Compatibility Boundary
 
+Superseded by [#416](https://github.com/antoniojbt/episcout/issues/416), which removes the legacy extractor with the incorrect century cutoff. The original decision is recorded below.
+
 Retain `epi_clean_curp()` for at least one released compatibility cycle. This implementation fixes its documented vector interface while retaining the historical 13-column extraction schema and permissive length-only extraction behaviour. It must not be presented as validation. A later release may refactor it over the strict parser after a staged migration if all of these remain explicit:
 
 - the existing 13 Spanish column names and order;

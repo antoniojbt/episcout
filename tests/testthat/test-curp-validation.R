@@ -87,10 +87,30 @@ test_that("structural audit handles empty, scalar and vector inputs", {
   expect_equal(audit$records$checksum_status, rep("not_verified", 2L))
 })
 
+test_that("position 17 determines the century across the former cutoff", {
+  audit <- epi_clean_curp_audit(c(
+    "XEXX200101MASXXX00",
+    "XEXX220101MASXXX00",
+    "XEXX230101MASXXX00",
+    curp_1999_end,
+    curp_2000_leap,
+    "XEXX220101MASXXXA0",
+    "XEXX230101MASXXXA0",
+    "XEXX260101MASXXXA0"
+  ))
+
+  expect_equal(audit$records$status, rep("valid", 8L))
+  expect_equal(audit$records$birth_date, as.Date(c(
+    "1920-01-01", "1922-01-01", "1923-01-01", "1999-12-31",
+    "2000-02-29", "2022-01-01", "2023-01-01", "2026-01-01"
+  )))
+})
+
 test_that("missing input is distinct from malformed input", {
   audit <- epi_clean_curp_audit(c(NA_character_, "SHORT"))
 
   expect_equal(audit$records$status, c("missing", "invalid"))
+  expect_identical(audit$records$birth_date, as.Date(c(NA_character_, NA_character_)))
   expect_equal(
     audit$issues$issue_code[audit$issues$input_index == 1L],
     "missing_curp"
