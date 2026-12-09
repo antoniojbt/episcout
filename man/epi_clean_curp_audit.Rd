@@ -44,8 +44,7 @@ vectors. It makes no network calls and does not return the supplied CURP.
 Numeric position-17 markers are interpreted within the supported
 1900--1999 domain and \code{A}--\code{J} markers within 2000--2099. A possible pre-1900
 key cannot be distinguished from the corresponding 1900s key locally. Future
-dates are rejected. Local structure does not prove registry assignment,
-certification, authenticity or identity. Callers control access, storage,
+dates are rejected. Callers control access, storage,
 retention and linkage of the restricted row-level result.
 }
 \examples{
