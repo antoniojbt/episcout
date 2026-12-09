@@ -1,14 +1,23 @@
 # episcout News
 
-## Development version
+## 0.7.0
 
-- Breaking change (#426). Rebuild linkage metadata with an explicit `output_action` for each selected column. Use `pseudonymise` for the identifier and review former `retain_restricted` columns with their owner before choosing `retain` or `drop`. Remove `validation_status` from linkage tables, crosswalks and identity-universe sources. In `epi_sec_pseudonymise_db()`, name all arguments after `existing`. Replace `sensitive_issues = TRUE` with `include_issue_values = TRUE` and read `result$issue_values`. The default returns aggregate diagnostics without identifier values.
-- Breaking change (#425). Removed redundant interfaces. Replace `epi_eda_approved_rules()` with `epi_eda_cleaning_rules()`, `epi_stats_2x2_test()` with `epi_stats_contingency_2x2_test()`, `epi_stats_2x2_cols()` with `epi_stats_contingency_2x2_cols()`, and `epi_stats_2x2_all()` with `epi_stats_contingency_2x2_all()`. Replace `epi_plot_bar(custom_palette = c("red", "blue"))` with an explicit mapping such as `epi_plot_bar(fill_values = c(control = "red", intervention = "blue"))`; positional palette recycling has been removed. Previously serialised `epi_eda_approved_rules` objects retain value-safe `print()` and `str()` methods but remain non-executable.
-- Breaking change (#416). Removed `epi_clean_curp()` because its fixed century cutoff could return incorrect birth dates. Use `epi_clean_curp_audit(curp)$records$status` for local structural validity and `epi_clean_curp_audit(curp)$records$birth_date` for the derived date. The audit records also include `sex_code` and `birthplace_code` and omit the supplied CURP.
+### Breaking changes
+
+- (#426). Rebuild linkage metadata with an explicit `output_action` for each selected column. Use `pseudonymise` for the identifier and review former `retain_restricted` columns with their owner before choosing `retain` or `drop`. Remove `validation_status` from linkage tables, crosswalks and identity-universe sources. In `epi_sec_pseudonymise_db()`, name all arguments after `existing`. Replace `sensitive_issues = TRUE` with `include_issue_values = TRUE` and read `result$issue_values`. The default returns aggregate diagnostics without identifier values.
+- (#425). Removed redundant interfaces. Replace `epi_eda_approved_rules()` with `epi_eda_cleaning_rules()`, `epi_stats_2x2_test()` with `epi_stats_contingency_2x2_test()`, `epi_stats_2x2_cols()` with `epi_stats_contingency_2x2_cols()`, and `epi_stats_2x2_all()` with `epi_stats_contingency_2x2_all()`. Replace `epi_plot_bar(custom_palette = c("red", "blue"))` with an explicit mapping such as `epi_plot_bar(fill_values = c(control = "red", intervention = "blue"))`; positional palette recycling has been removed. Previously serialised `epi_eda_approved_rules` objects retain value-safe `print()` and `str()` methods but remain non-executable.
+- (#416). Removed `epi_clean_curp()` because its fixed century cutoff could return incorrect birth dates. Use `epi_clean_curp_audit(curp)$records$status` for local structural validity and `epi_clean_curp_audit(curp)$records$birth_date` for the derived date. The audit records also include `sex_code` and `birthplace_code` and omit the supplied CURP.
+
+### Corrections and performance
+
+- Contingency table percentages use records with an observed outcome and complete grouping values. Groups with no observed outcomes have undefined percentages. Association tests require two observed categories in each variable among pairwise-complete records. The outcome-proportion message now applies to outcomes other than death.
+- Repeated rows from the same visit keep the same replicate number. Partial replacements preserve other factor labels, and duplicate detection compares the original typed keys.
+- Pseudonym bridges preserve distinct numeric identifiers. Longitudinal conflict checks compare stored values at their original precision. Kaplan–Meier plots retain the fitted stratum labels, and plot colours are stable across the reviewed ggthemes versions.
+- The local CURP audit handles impossible calendar dates, avoids warnings for valid pre-1902 dates and returns consistent columns for empty input.
+- PostgreSQL identifier pattern checks honour the declared case sensitivity. Cleaning audits combine scans, and the EDA workflow reuses per-variable counts for missingness. PostgreSQL delivery reports preserve leading zeroes in categorical codes such as `01`.
 
 ## 0.6.1
 
-- Preserved categorical codes with leading zeroes when validating PostgreSQL EDA summary tables and plot-data companions before report publication. Delivery reports now retain codes such as `01` without weakening checksum or aggregate-consistency checks.
 - Fixed registry-import audit and apply with a non-null validity regular expression. Regex checks now use the prepared identifier column in the summary scope, preserving value-free diagnostics and transactional import for both fail and retain-and-flag policies.
 
 ## 0.6.0
