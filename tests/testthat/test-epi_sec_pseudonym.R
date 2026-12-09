@@ -95,3 +95,17 @@ test_that("epi_sec_pseudonym refuses overwrite unless requested", {
 
   expect_equal(written, as.data.frame(bridge))
 })
+
+test_that("exported pseudonym bridges preserve distinct source identifiers", {
+  path <- tempfile(fileext = ".csv")
+  on.exit(unlink(path))
+  ids <- c(1, 1 + .Machine$double.eps, 2^53 - 1, 2^53 - 2)
+  bridge <- epi_sec_pseudonym(ids, bridge_path = path)
+  observed <- utils::read.csv(path, colClasses = "character")
+  expect_identical(as.numeric(observed$participant_id), ids)
+  expect_identical(observed$token_id, bridge$token_id)
+
+  epi_sec_pseudonym(c("001", "01"), bridge_path = path, overwrite = TRUE)
+  observed <- utils::read.csv(path, colClasses = "character")
+  expect_identical(observed$participant_id, c("001", "01"))
+})
