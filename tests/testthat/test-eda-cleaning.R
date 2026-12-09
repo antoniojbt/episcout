@@ -108,19 +108,15 @@ test_that("cleaning rules have one exact canonical schema and pending input is r
   expect_error(epi_eda_cleaning_rules(pending), "data frame")
 })
 
-test_that("the old symbol redirects only the neutral schema and the old class never executes", {
+test_that("the old cleaning symbol is removed and its serialised class remains safe", {
   raw <- cleaning_test_rules(
     "var_0000000000000001",
     "numeric",
     valid_min = 0,
     valid_max = 10
   )
-  redirected <- expect_warning(
-    epi_eda_approved_rules(raw),
-    "deprecated"
-  )
-  expect_identical(class(redirected), c("epi_eda_cleaning_rules", "data.frame"))
-  expect_identical(redirected, epi_eda_cleaning_rules(raw))
+  expect_false("epi_eda_approved_rules" %in% getNamespaceExports("episcout"))
+  expect_false(exists("epi_eda_approved_rules", envir = asNamespace("episcout"), inherits = FALSE))
 
   old_schema <- data.frame(
     variable_key = raw$variable_key,
@@ -133,11 +129,6 @@ test_that("the old symbol redirects only the neutral schema and the old class ne
     approval_id = "approval_0000000000000001",
     stringsAsFactors = FALSE
   )
-  expect_error(
-    suppressWarnings(epi_eda_approved_rules(old_schema)),
-    "required order"
-  )
-
   forged <- old_schema
   class(forged) <- c("epi_eda_approved_rules", "data.frame")
   legacy_display <- paste(

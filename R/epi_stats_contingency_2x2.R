@@ -179,28 +179,3 @@ contingency_test_table <- function(df, target_var, other_var) {
   observed <- !is.na(x) & !is.na(y)
   table(factor(x[observed]), factor(y[observed]))
 }
-
-#' Wrapper aliases for backwards compatibility
-#'
-#' These functions simply forward their arguments to the newer `epi_stats_contingency_2x2_*` implementations.
-#' @param ... Arguments passed to the underlying function.
-#' @rdname combined_contingency_2x2_functions
-#' @param ... Arguments passed to the underlying function.
-#' @export
-epi_stats_2x2_test <- function(...) {
-  epi_stats_contingency_2x2_test(...)
-}
-
-#' @rdname combined_contingency_2x2_functions
-#' @param ... Arguments passed to the underlying function.
-#' @export
-epi_stats_2x2_cols <- function(...) {
-  epi_stats_contingency_2x2_cols(...)
-}
-
-#' @rdname combined_contingency_2x2_functions
-#' @param ... Arguments passed to the underlying function.
-#' @export
-epi_stats_2x2_all <- function(...) {
-  epi_stats_contingency_2x2_all(...)
-}

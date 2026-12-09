@@ -81,13 +81,13 @@ test_that("epi_stats_contingency_nxn generates a wide-format summary", {
 })
 
 # ===================================================================
-# TESTS FOR epi_stats_2x2_test
+# TESTS FOR epi_stats_contingency_2x2_test
 # ===================================================================
 
 # Tests the statistical output structure (broom's tidy format).
 
-test_that("epi_stats_2x2_test performs a statistical test", {
-  result <- epi_stats_2x2_test(test_data, target_var = "State", other_var = "Gender")
+test_that("epi_stats_contingency_2x2_test performs a statistical test", {
+  result <- epi_stats_contingency_2x2_test(test_data, target_var = "State", other_var = "Gender")
 
   expect_true(is.data.frame(result))
   expect_equal(ncol(result), 7) # Typical broom::tidy output columns
@@ -95,13 +95,13 @@ test_that("epi_stats_2x2_test performs a statistical test", {
 })
 
 # ===================================================================
-# TESTS FOR epi_stats_2x2_cols
+# TESTS FOR epi_stats_contingency_2x2_cols
 # ===================================================================
 
 # Ensures valid columns (categorical with at least 2 unique values) are selected.
 
-test_that("epi_stats_2x2_cols selects valid testable columns", {
-  result <- epi_stats_2x2_cols(test_data)
+test_that("epi_stats_contingency_2x2_cols selects valid testable columns", {
+  result <- epi_stats_contingency_2x2_cols(test_data)
 
   expect_true(is.character(result))
   expect_true("Gender" %in% result) # Gender is categorical with >=2 unique values
@@ -109,18 +109,23 @@ test_that("epi_stats_2x2_cols selects valid testable columns", {
 })
 
 # ===================================================================
-# TESTS FOR epi_stats_2x2_all
+# TESTS FOR epi_stats_contingency_2x2_all
 # ===================================================================
 
 # Checks that tests are performed on all valid columns and invalid ones are excluded.
 
-test_that("epi_stats_2x2_all performs tests on all valid columns", {
-  result <- epi_stats_2x2_all(test_data, target_var = "State")
+test_that("epi_stats_contingency_2x2_all performs tests on all valid columns", {
+  result <- epi_stats_contingency_2x2_all(test_data, target_var = "State")
 
   expect_true(is.data.frame(result))
   expect_true(all(c("estimate", "p.value", "variable") %in% colnames(result)))
   expect_true("Gender" %in% result$variable)
   expect_false("SingleValue" %in% result$variable) # SingleValue should not be included
+})
+
+test_that("redundant contingency aliases are no longer exported", {
+  removed <- c("epi_stats_2x2_test", "epi_stats_2x2_cols", "epi_stats_2x2_all")
+  expect_false(any(removed %in% getNamespaceExports("episcout")))
 })
 
 test_that("the selected method survives a large cell and pairs must be testable", {

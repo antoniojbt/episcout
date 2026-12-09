@@ -2,12 +2,9 @@
 % Please edit documentation in R/eda_cleaning.R
 \name{epi_eda_cleaning_rules}
 \alias{epi_eda_cleaning_rules}
-\alias{epi_eda_approved_rules}
 \title{Validate neutral cleaning rules}
 \usage{
 epi_eda_cleaning_rules(rules)
-
-epi_eda_approved_rules(rules)
 }
 \arguments{
 \item{rules}{A non-empty data frame containing exactly \code{variable_key},
@@ -36,11 +33,4 @@ bounds, unsupported types, contradictory bounds, non-finite numeric
 instructions, duplicate keys, empty list tokens, and extra or reordered
 fields are rejected. Rows are returned in deterministic opaque-key order,
 with list tokens in canonical order.
-}
-\section{Deprecated interface}{
-
-\code{epi_eda_approved_rules()} is a temporary deprecated redirect to
-\code{epi_eda_cleaning_rules()} and will be removed in the next breaking release.
-It accepts only this six-field schema and returns \code{epi_eda_cleaning_rules};
-the former eight-field schema is rejected rather than translated or stripped.
 }

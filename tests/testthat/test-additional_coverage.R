@@ -68,28 +68,28 @@ test_that("epi_stats_corr returns correct correlations", {
 })
 
 ######################
-print("Function being tested: epi_plot_bar custom palette")
+print("Function being tested: epi_plot_bar fill values")
 
-test_that("epi_plot_bar applies custom palette", {
+test_that("epi_plot_bar applies exact fill values", {
   df <- data.frame(cat = c("a", "b", "a", "b"))
-  expect_warning(p <- epi_plot_bar(df, "cat", custom_palette = c("red", "blue")), "deprecated")
+  p <- epi_plot_bar(df, "cat", fill_values = c(a = "red", b = "blue"))
   expect_s3_class(p, "ggplot")
   cols <- p$scales$scales[[1]]$palette(2)
-  expect_equal(cols, c("red", "blue"))
+  expect_equal(cols, c(a = "red", b = "blue"))
 })
 
-test_that("epi_plot_bar with var_y uses custom palette across levels", {
+test_that("epi_plot_bar with var_y uses exact fill values across levels", {
   df <- data.frame(group = factor(c("A", "B")), value = c(1, 2))
-  expect_warning(p <- epi_plot_bar(
+  p <- epi_plot_bar(
     df,
     var_x = "group",
     var_y = "value",
-    custom_palette = "green"
-  ), "deprecated")
+    fill_values = c(A = "green", B = "green")
+  )
   scale_obj <- p$scales$scales[[1]]
   expect_true(is.null(scale_obj$scale_name) || scale_obj$scale_name == "manual")
   cols <- scale_obj$palette(2)
-  expect_equal(cols, c("green", "green"))
+  expect_equal(cols, c(A = "green", B = "green"))
   first_stat <- class(p$layers[[1]]$stat)[1]
   expect_equal(first_stat, "StatIdentity")
 })
@@ -106,7 +106,15 @@ test_that("epi_plot_bar rejects ambiguous explicit fill mappings", {
   expect_error(epi_plot_bar(df, "cat", fill_values = c("red", "blue")), "one colour")
   expect_error(epi_plot_bar(df, "cat", fill_values = c(a = "red", b = "blue", d = "green")), "exactly match")
   expect_error(epi_plot_bar(df, "cat", fill_values = c(a = "not-a-colour", b = "blue", c = "green")), "invalid colour")
-  expect_error(epi_plot_bar(df, "cat", custom_palette = "red", fill_values = c(a = "red", b = "blue", c = "green")), "cannot be supplied")
+})
+
+test_that("epi_plot_bar rejects the removed palette argument in dots", {
+  df <- data.frame(cat = c("a", "b"))
+  expect_false("custom_palette" %in% names(formals(epi_plot_bar)))
+  expect_error(
+    epi_plot_bar(df, "cat", custom_palette = c("red", "blue")),
+    "custom_palette has been removed.*fill_values"
+  )
 })
 
 ######################

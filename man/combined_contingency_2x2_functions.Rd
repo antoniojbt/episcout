@@ -8,9 +8,6 @@
 \alias{epi_stats_contingency_2x2_test}
 \alias{epi_stats_contingency_2x2_cols}
 \alias{epi_stats_contingency_2x2_all}
-\alias{epi_stats_2x2_test}
-\alias{epi_stats_2x2_cols}
-\alias{epi_stats_2x2_all}
 \title{Contingency Table and Statistical Test Functions}
 \usage{
 epi_stats_contingency_2x2_df(df, x_var, y_var)
@@ -29,12 +26,6 @@ epi_stats_contingency_2x2_test(
 epi_stats_contingency_2x2_cols(df, min_unique = 2)
 
 epi_stats_contingency_2x2_all(df, target_var, test_type = "fisher.test")
-
-epi_stats_2x2_test(...)
-
-epi_stats_2x2_cols(...)
-
-epi_stats_2x2_all(...)
 }
 \arguments{
 \item{df}{A data frame containing the data to analyze.}
@@ -54,8 +45,6 @@ epi_stats_2x2_all(...)
 \item{min_unique}{Minimum number of unique values required to include a column for testing (default: 2).
 Tests require at least two observed categories in each variable among
 pairwise-complete records. Batch tests warn and omit untestable pairs.}
-
-\item{...}{Arguments passed to the underlying function.}
 }
 \value{
 \itemize{
@@ -73,8 +62,6 @@ A comprehensive set of functions to:
 \item Generate contingency tables and summary tables.
 \item Perform 2x2 contingency table significance tests.
 }
-
-These functions simply forward their arguments to the newer \verb{epi_stats_contingency_2x2_*} implementations.
 }
 \details{
 These functions include:
