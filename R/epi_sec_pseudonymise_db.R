@@ -62,7 +62,7 @@ epi_sec_pseudonymise_db <- function(con,
     stop("Unknown or positional argument after existing. Use full argument names and replace sensitive_issues with include_issue_values.", call. = FALSE)
   }
   if (!is.logical(include_issue_values) ||
-      length(include_issue_values) != 1L || is.na(include_issue_values)) {
+        length(include_issue_values) != 1L || is.na(include_issue_values)) {
     stop("include_issue_values must be TRUE or FALSE.", call. = FALSE)
   }
   sec_database_boundary(
