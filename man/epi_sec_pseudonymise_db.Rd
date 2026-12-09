@@ -15,7 +15,7 @@ epi_sec_pseudonymise_db(
   token_column = "entity_token",
   exact_duplicates = c("report", "drop"),
   existing = c("error", "replace"),
-  sensitive_issues = NULL,
+  ...,
   lock_timeout = 30,
   include_issue_values = FALSE,
   identifiers = NULL,
@@ -45,7 +45,7 @@ epi_sec_pseudonymise_db(
 
 \item{existing}{\code{"error"} refuses existing destinations; \code{"replace"} replaces only declared ordinary tables without \code{CASCADE}.}
 
-\item{sensitive_issues}{Deprecated compatibility alias for \code{include_issue_values}. \code{NULL} leaves the new argument unchanged; an explicit logical value warns and cannot conflict with an explicitly supplied new value.}
+\item{...}{Must be empty. Supply arguments after \code{existing} by their full names.}
 
 \item{lock_timeout}{Maximum seconds to wait for transaction-scoped PostgreSQL locks.}
 

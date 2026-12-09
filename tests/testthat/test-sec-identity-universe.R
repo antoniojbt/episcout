@@ -41,26 +41,10 @@ test_that("identity-universe specification is value-free and deterministic", {
   expect_false(any(grepl("source_value|identifier_value", names(spec$sources))))
 })
 
-test_that("legacy identity-universe status is ignored with one migration warning", {
+test_that("identity-universe sources reject the superseded status field", {
   sources <- make_identity_universe_sources()
-  legacy <- sources
-  legacy$validation_status <- c("pending", NA_character_)
-  observed <- new.env(parent = emptyenv())
-  observed$warnings <- character()
-
-  adapted <- withCallingHandlers(
-    epi_sec_identity_universe_spec(legacy),
-    warning = function(condition) {
-      observed$warnings <- c(observed$warnings, conditionMessage(condition))
-      invokeRestart("muffleWarning")
-    }
-  )
-  current <- epi_sec_identity_universe_spec(sources)
-
-  expect_length(observed$warnings, 1L)
-  expect_match(observed$warnings, "validation_status.*deprecated.*ignored")
-  expect_identical(adapted, current)
-  expect_false("validation_status" %in% names(adapted$sources))
+  sources$validation_status <- c("pending", NA_character_)
+  expect_error(epi_sec_identity_universe_spec(sources), "sources.*unexpected.*validation_status")
 })
 
 test_that("identity-universe specification requires compatible technical metadata", {

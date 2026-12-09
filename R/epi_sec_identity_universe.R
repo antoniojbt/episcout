@@ -5,10 +5,6 @@ universe_source_columns <- function() {
   )
 }
 
-universe_legacy_source_columns <- function() {
-  c(universe_source_columns(), "validation_status")
-}
-
 #' Declare a PostgreSQL identifier universe
 #'
 #' Create a deterministic, value-free contract for an exact identifier-universe operation across at least two PostgreSQL tables. The specification names relations and identifier columns but never contains identifier values.
@@ -21,7 +17,7 @@ universe_legacy_source_columns <- function() {
 #'
 #' @details At least two unique ordinary-table declarations are required, all in one identity namespace, with non-empty provenance. This function validates portable metadata only; database relation, type and regular-expression checks occur in [epi_sec_identity_universe_db()]. The universe represents distinct observed identifiers under the declared exact rule and does not perform entity resolution.
 #'
-#' For one development cycle, the former exact six-column source schema is accepted with a deprecation warning. Its `validation_status` column is ignored regardless of value and is not retained in the version-2 object. Other extra columns remain errors.
+#' Remove `validation_status` from older source declarations and rebuild saved version-1 specifications with this constructor.
 #'
 #' @seealso [epi_sec_identity_universe_db()], [epi_sec_linkage_spec()], [epi_sec_identity_registry_init()]
 #' @family longitudinal pseudonymisation
@@ -30,15 +26,6 @@ epi_sec_identity_universe_spec <- function(sources,
                                            normalization = "identity",
                                            validity_regex = NULL) {
   sources <- read_linkage_csv_or_data(sources, "sources")
-  legacy_sources <- length(names(sources)) == length(universe_legacy_source_columns()) &&
-    setequal(names(sources), universe_legacy_source_columns())
-  if (legacy_sources) {
-    warning(
-      "sources validation_status is deprecated and ignored; remove it when constructing version-2 identity-universe specifications.",
-      call. = FALSE
-    )
-    sources <- sources[universe_source_columns()]
-  }
   validate_linkage_columns(sources, universe_source_columns(), "sources")
   if (nrow(sources) < 2L) {
     stop("sources must declare at least two PostgreSQL relations.", call. = FALSE)

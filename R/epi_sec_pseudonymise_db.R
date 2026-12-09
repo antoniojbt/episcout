@@ -14,7 +14,7 @@
 #' @param token_column Name used for the pseudonym token in every output table.
 #' @param exact_duplicates `"report"` retains identical projected rows; `"drop"` removes them explicitly.
 #' @param existing `"error"` refuses existing destinations; `"replace"` replaces only declared ordinary tables without `CASCADE`.
-#' @param sensitive_issues Deprecated compatibility alias for `include_issue_values`. `NULL` leaves the new argument unchanged; an explicit logical value warns and cannot conflict with an explicitly supplied new value.
+#' @param ... Must be empty. Supply arguments after `existing` by their full names.
 #' @param lock_timeout Maximum seconds to wait for transaction-scoped PostgreSQL locks.
 #' @param include_issue_values Logical; return identifier values for `invalid_identifier` and `unmatched_identifier` findings in an ordinary `issue_values` data frame. Other value families are not collected.
 #' @param identifiers Optional identifier-preparation contract returned by [epi_sec_identifier_spec()]. `NULL` preserves exact released matching.
@@ -53,19 +53,18 @@ epi_sec_pseudonymise_db <- function(con,
                                     token_column = "entity_token",
                                     exact_duplicates = c("report", "drop"),
                                     existing = c("error", "replace"),
-                                    sensitive_issues = NULL,
+                                    ...,
                                     lock_timeout = 30,
                                     include_issue_values = FALSE,
                                     identifiers = NULL,
                                     token_batch_size = 50000L) {
-  include_issue_values_supplied <- !missing(include_issue_values)
-  diagnostics <- sec_diagnostic_options(
-    sensitive_issues,
-    include_issue_values,
-    include_issue_values_supplied
-  )
-  include_issue_values <- diagnostics$include_issue_values
-  legacy_issue_values_alias <- diagnostics$legacy_alias
+  if (...length() > 0L) {
+    stop("Unknown or positional argument after existing. Use full argument names and replace sensitive_issues with include_issue_values.", call. = FALSE)
+  }
+  if (!is.logical(include_issue_values) ||
+      length(include_issue_values) != 1L || is.na(include_issue_values)) {
+    stop("include_issue_values must be TRUE or FALSE.", call. = FALSE)
+  }
   sec_database_boundary(
     {
       validate_postgres_connection(con)
@@ -132,7 +131,7 @@ epi_sec_pseudonymise_db <- function(con,
           if (mode == "audit") "audit_complete" else "not_written",
           mode, dictionary, catalogues, linkage, registry_schema, output_schema,
           token_column, exact_duplicates, existing, identifiers,
-          include_issue_values, legacy_issue_values_alias, token_batch_size,
+          include_issue_values, token_batch_size,
           initial_preflight
         ))
       }
@@ -154,7 +153,7 @@ epi_sec_pseudonymise_db <- function(con,
       context <- sec_pseudonym_context(
         con, dictionary, catalogues, linkage, registry_schema, output_schema,
         token_column, exact_duplicates, existing, include_issue_values,
-        legacy_issue_values_alias, identifiers, token_batch_size
+        identifiers, token_batch_size
       )
       audit <- sec_pseudonym_audit(
         con,
@@ -200,7 +199,7 @@ epi_sec_pseudonymise_db <- function(con,
           inside_context <- sec_pseudonym_context(
             con, dictionary, catalogues, linkage, registry_schema, output_schema,
             token_column, exact_duplicates, existing, include_issue_values,
-            legacy_issue_values_alias, identifiers, token_batch_size
+            identifiers, token_batch_size
           )
           inside <- sec_pseudonym_audit(
             con,
@@ -233,42 +232,6 @@ epi_sec_pseudonymise_db <- function(con,
       sec_pseudonym_result("complete", mode, TRUE, context, applied)
     },
     "PostgreSQL pseudonymisation could not complete; inspect PostgreSQL or driver logs."
-  )
-}
-
-sec_diagnostic_options <- function(sensitive_issues,
-                                   include_issue_values,
-                                   include_issue_values_supplied) {
-  if (!is.logical(include_issue_values) ||
-        length(include_issue_values) != 1L ||
-        is.na(include_issue_values)) {
-    stop("include_issue_values must be TRUE or FALSE.", call. = FALSE)
-  }
-  if (is.null(sensitive_issues)) {
-    return(list(
-      include_issue_values = include_issue_values,
-      legacy_alias = FALSE
-    ))
-  }
-  if (!is.logical(sensitive_issues) ||
-        length(sensitive_issues) != 1L ||
-        is.na(sensitive_issues)) {
-    stop("sensitive_issues must be NULL, TRUE or FALSE.", call. = FALSE)
-  }
-  warning(
-    "sensitive_issues is deprecated; use include_issue_values instead. Requested issue values are returned as ordinary data.",
-    call. = FALSE
-  )
-  if (include_issue_values_supplied &&
-        !identical(sensitive_issues, include_issue_values)) {
-    stop(
-      "sensitive_issues and include_issue_values must not conflict.",
-      call. = FALSE
-    )
-  }
-  list(
-    include_issue_values = sensitive_issues,
-    legacy_alias = isTRUE(sensitive_issues)
   )
 }
 
@@ -374,14 +337,13 @@ sec_privilege_issues <- function(con, linkage, registry_schema, output_schema, e
 sec_preflight_result <- function(status, mode, dictionary, catalogues, linkage,
                                  registry_schema, output_schema, token_column,
                                  exact_duplicates, existing, identifiers,
-                                 include_issue_values, legacy_issue_values_alias,
+                                 include_issue_values,
                                  token_batch_size, issues) {
   context <- list(
     registry_schema = registry_schema, output_schema = output_schema,
     token_column = token_column, exact_duplicates = exact_duplicates,
     existing = existing, identifiers = identifiers,
     include_issue_values = include_issue_values,
-    legacy_issue_values_alias = legacy_issue_values_alias,
     token_batch_size = token_batch_size, linkage = linkage
   )
   audit <- list(
@@ -410,7 +372,7 @@ sec_preflight_result <- function(status, mode, dictionary, catalogues, linkage,
   sec_pseudonym_result(status, mode, FALSE, context, audit)
 }
 
-sec_pseudonym_context <- function(con, dictionary, catalogues, linkage, registry_schema, output_schema, token_column, exact_duplicates, existing, include_issue_values, legacy_issue_values_alias, identifiers, token_batch_size) {
+sec_pseudonym_context <- function(con, dictionary, catalogues, linkage, registry_schema, output_schema, token_column, exact_duplicates, existing, include_issue_values, identifiers, token_batch_size) {
   table_contexts <- lapply(seq_len(nrow(linkage$tables)), function(index) {
     declaration <- linkage$tables[index, , drop = FALSE]
     relation <- sec_relation_state(con, declaration$source_schema, declaration$source_table)
@@ -522,7 +484,6 @@ sec_pseudonym_context <- function(con, dictionary, catalogues, linkage, registry
     exact_duplicates = exact_duplicates,
     existing = existing,
     include_issue_values = include_issue_values,
-    legacy_issue_values_alias = legacy_issue_values_alias,
     preflight_issues = sec_privilege_issues(
       con, linkage, registry_schema, output_schema, existing
     ),
@@ -1108,9 +1069,6 @@ sec_pseudonym_result <- function(status, mode, writes, context, audit) {
   )
   if (isTRUE(context$include_issue_values)) {
     result$issue_values <- audit$issue_values
-  }
-  if (isTRUE(context$legacy_issue_values_alias)) {
-    result$sensitive_issues <- audit$issue_values
   }
   structure(
     result,
