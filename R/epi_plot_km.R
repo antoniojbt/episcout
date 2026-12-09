@@ -33,15 +33,50 @@ epi_survfit_to_df <- function(survfit_obj) {
   if (!is.null(survfit_obj$strata)) {
     strata_vec <- rep(names(survfit_obj$strata), times = survfit_obj$strata)
     res$strata <- strata_vec
-    strata_mat <- do.call(rbind, lapply(strata_vec, function(s) {
-      parts <- strsplit(s, ",")[[1]]
-      vals <- sapply(parts, function(p) sub(".*=", "", p))
-      names(vals) <- sapply(parts, function(p) sub("=.*", "", p))
-      vals
-    }))
-    res <- data.frame(res, strata_mat, stringsAsFactors = FALSE)
+    labels <- unique(strata_vec)
+    groups <- survfit_strata_fields(survfit_obj, labels, names(res))
+    if (!is.null(groups)) {
+      res <- cbind(res, groups[match(strata_vec, labels), , drop = FALSE])
+      rownames(res) <- NULL
+    }
   }
   res
+}
+
+survfit_strata_fields <- function(fit, labels, reserved) {
+  formula <- fit$call$formula
+  fields <- if (is.call(formula) && identical(formula[[1L]], as.name("~"))) {
+    attr(stats::terms(stats::as.formula(formula), keep.order = TRUE), "term.labels")
+  } else {
+    # A saved call can refer to a formula by name.
+    prefix <- unique(sub("=.*$", "", labels))
+    if (length(prefix) == 1L && !any(grepl(", [[:alnum:]_.]+=", labels))) {
+      prefix
+    } else {
+      character()
+    }
+  }
+  if (!length(fields) || any(fields %in% reserved) ||
+        !all(startsWith(labels, paste0(fields[[1L]], "=")))) {
+    return(NULL)
+  }
+  values <- substring(labels, nchar(fields[[1L]]) + 2L)
+  output <- vector("list", length(fields))
+  for (i in seq_len(length(fields) - 1L)) {
+    separator <- paste0(", ", fields[[i + 1L]], "=")
+    positions <- gregexpr(separator, values, fixed = TRUE)
+    if (any(lengths(positions) != 1L)) {
+      return(NULL)
+    }
+    start <- vapply(positions, `[[`, integer(1), 1L)
+    if (any(start < 1L)) {
+      return(NULL)
+    }
+    output[[i]] <- substring(values, 1L, start - 1L)
+    values <- substring(values, start + nchar(separator))
+  }
+  output[[length(fields)]] <- values
+  as.data.frame(stats::setNames(output, fields), check.names = FALSE)
 }
 
 #' @title Plot Kaplan-Meier survival curves
@@ -89,9 +124,14 @@ epi_plot_km <- function(survfit_obj,
   other_cols <- setdiff(names(df), default_cols)
   if (is.null(group_var) && length(other_cols) >= 1) {
     group_var <- other_cols[1]
+  } else if (is.null(group_var) && "strata" %in% names(df)) {
+    group_var <- "strata"
   }
   if (is.null(facet_var) && length(other_cols) >= 2) {
     facet_var <- other_cols[2]
+  }
+  if (!all(c(group_var, facet_var) %in% names(df))) {
+    stop("Requested grouping or facet field is unavailable. Use strata for the full fitted label.", call. = FALSE)
   }
   if (is.null(group_var)) {
     p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$time, y = .data$surv))
