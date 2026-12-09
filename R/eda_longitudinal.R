@@ -385,7 +385,7 @@ le_df_cell_states <- function(panel, inputs, variable_index) {
   rows <- lapply(keys, function(key) {
     hit <- panel$valid & panel$cell_key == key
     observed <- values[hit & !missing]
-    canonical <- unique(as.character(observed))
+    canonical <- unique(observed)
     data.frame(
       cell_key = key,
       id_value = panel$id_value[which(hit)[[1L]]],

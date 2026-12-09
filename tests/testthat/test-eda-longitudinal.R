@@ -176,3 +176,19 @@ test_that("empty custom schemas retain stable column types", {
   expect_type(change$delta_n, "double")
   expect_type(issues$n_affected, "double")
 })
+
+test_that("unequal stored doubles make a longitudinal cell conflicting", {
+  fixture <- longitudinal_eda_fixture()
+  rows <- fixture$data[c(1, 1, 2), ]
+  rows$score <- c(1, 1 + .Machine$double.eps, 2)
+  observed <- epi_eda_longitudinal(
+    rows, fixture$spec, "entity", "visit", variables = "score"
+  )
+  expect_equal(observed$change$adjacent$n_excluded_conflict[[1L]], 1)
+  expect_equal(observed$change$adjacent$n_eligible[[1L]], 0)
+  rows$score[[2L]] <- 1
+  observed <- epi_eda_longitudinal(
+    rows, fixture$spec, "entity", "visit", variables = "score"
+  )
+  expect_equal(observed$change$adjacent$n_eligible[[1L]], 1)
+})
