@@ -536,3 +536,25 @@ test_that("epi_clean_make_names", {
   expect_identical(valid_names, str_ref)
 })
 ######################
+
+test_that("replicate numbers are stable across repeated rows in a visit", {
+  data <- data.frame(id = c(1, 1, 1, 1, 2), visit = c("A", "B", "B", "C", "A"))
+  expect_equal(epi_clean_add_rep_num(data, "id", "visit")$rep_num, c(1, 2, 2, 3, 1))
+  expect_named(epi_clean_add_rep_num(data, 1, 2), c("id", "rep_num"))
+  expect_equal(epi_clean_add_rep_num(data[1, ], 1, 2)$rep_num, 1)
+  expect_equal(nrow(epi_clean_add_rep_num(data[FALSE, ], 1, 2)), 0)
+})
+
+test_that("partial factor replacement preserves the remaining labels", {
+  data <- data.frame(value = factor(c("well", "ill", NA, "well")))
+  expect_identical(
+    epi_clean_replace_value(data, "value", "ill", "other"),
+    c("well", "other", NA_character_, "well")
+  )
+})
+
+test_that("duplicate detection preserves typed equality and data-frame shape", {
+  data <- data.frame(value = c(1, 1 + .Machine$double.eps, 2, 2, NA, NA))
+  expect_identical(epi_clean_get_dups(data, "value"), data[3:4, , drop = FALSE])
+  expect_identical(epi_clean_get_dups(data, "value", 2), data[FALSE, , drop = FALSE])
+})

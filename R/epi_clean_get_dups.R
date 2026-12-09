@@ -32,11 +32,11 @@
 epi_clean_get_dups <- function(df = NULL,
                                var = "",
                                freq = 1) {
-  # Create a table with frequencies:
-  n_occur <- data.frame(table(df[[var]]))
-  # Check those which have mor than 1, these are duplicated:
-  dups <- n_occur$Freq > freq
-  # Extract them:
-  df_dups <- df[df[[var]] %in% n_occur$Var1[dups], ]
-  df_dups
+  values <- df[[var]]
+  observed <- !is.na(values)
+  group <- match(values[observed], unique(values[observed]))
+  counts <- tabulate(group)
+  keep <- rep(FALSE, nrow(df))
+  keep[observed] <- counts[group] > freq
+  df[keep, , drop = FALSE]
 }
