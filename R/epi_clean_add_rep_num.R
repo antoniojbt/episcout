@@ -49,28 +49,17 @@
 epi_clean_add_rep_num <- function(df = NULL,
                                   var_id = NULL,
                                   var_to_rep = "") {
-  output <- data.frame(
-    var_id = df[[var_id]],
-    rep_num = rep(1, nrow(df)) # create a vector of 1's
-  )
-  names(output)[1] <- var_id
-  for (i in 2:c(nrow(df))) {
-    # Starts at i = 2:
-    cond1 <- as.character(df[c(i), var_id]) == as.character(df[i - 1, var_id])
-    cond2 <- as.character(df[c(i), var_to_rep]) != as.character(df[
-      i - 1,
-      var_to_rep
-    ])
-    result <- if (cond1 && cond2) {
-      # If IDs are the same but the var_to_rep is different, add 1:
-      # df[i, rep_num_col] <- df[i - 1, rep_num_col] + 1
-      result <- output[i - 1, "rep_num"] + 1
-    } else {
-      # Otherwise stay the same:
-      # df[i, rep_num_col] <- df[i, rep_num_col]
-      result <- output[i, "rep_num"]
+  ids <- df[[var_id]]
+  visits <- df[[var_to_rep]]
+  if (is.null(ids) || is.null(visits) || anyNA(ids) || anyNA(visits)) {
+    stop("Supply existing ID and visit columns without missing values.", call. = FALSE)
+  }
+  output <- data.frame(id = ids, rep_num = rep(1, nrow(df)))
+  names(output)[1L] <- if (is.character(var_id)) var_id else names(df)[[var_id]]
+  for (i in seq_len(nrow(df))[-1L]) {
+    if (ids[[i]] == ids[[i - 1L]]) {
+      output$rep_num[[i]] <- output$rep_num[[i - 1L]] + (visits[[i]] != visits[[i - 1L]])
     }
-    output[i, "rep_num"] <- result
   }
   output
 }

@@ -58,14 +58,9 @@ epi_clean_replace_value <- function(df = NULL,
       call. = FALSE
     )
   }
-  df[[col_id]] <- ifelse(
-    stringr::str_detect(
-      df[[col_id]],
-      pattern = pattern
-    ) == TRUE,
-    replace_str,
-    df[[col_id]]
-  )
-  # df[[col_id]][which(str_detect(df[[col_id]], pattern = patterns))] <- NA
-  df[[col_id]]
+  values <- df[[col_id]]
+  if (is.object(values)) {
+    values <- as.character(values)
+  }
+  ifelse(stringr::str_detect(values, pattern), replace_str, values)
 }
