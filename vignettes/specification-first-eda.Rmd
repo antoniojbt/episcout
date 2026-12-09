@@ -201,7 +201,7 @@ stopifnot(identical(received_data, source_before))
 
 Numeric or integer values outside inclusive declared bounds become typed missing values. Categorical or binary values outside a populated semicolon-delimited `allowed_values` set become typed missing, and declared `missing_codes` become typed missing for any supported rule. Every rule and source mapping is validated before transformation. The result preserves data-frame row count, order, row names, column order and source storage and returns aggregate before/after and transition counts linked only by opaque variable key.
 
-The released `epi_eda_approved_rules()` symbol remains temporarily as a deprecated redirect and will be removed in the next breaking release. It accepts only the same six-field schema, warns, and returns `epi_eda_cleaning_rules`; input using the former eight-field schema fails rather than having fields ignored or removed.
+Use `epi_eda_cleaning_rules()` for the six-field schema. The former `epi_eda_approved_rules()` constructor has been removed; previously serialised objects retain value-safe `print()` and `str()` methods but cannot execute.
 
 Supply both `output_path` and explicit `output_format = "csv"` or `"rds"` to publish the same complete processed data without replacing an existing file. For PostgreSQL, pass an `epi_eda_postgres_source` plus a new `destination_schema` and `destination_table`; server-side transformations, destination collision checks, dimension checks and missingness reconciliation run in one write transaction. Failure leaves no destination table. PostgreSQL tables have no physical row-order contract, but the operation neither filters nor explicitly reorders source rows.
 

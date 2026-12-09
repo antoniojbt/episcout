@@ -57,11 +57,11 @@
 # # test functions, add code tests, test examples
 # # generate_bar_plot_list <- function(vars_to_plot,
 # #                                    data,
-# #                                    custom_palette,
+# #                                    fill_values,
 # #                                    n_cores = num_cores
 # #                                    ) {
 # #   library(parallel)
-# #   bar_list <- mclapply(vars_to_plot, generate_bar_plot, data = data, custom_palette = custom_palette, mc.cores = n_cores)
+# #   bar_list <- mclapply(vars_to_plot, generate_bar_plot, data = data, fill_values = fill_values, mc.cores = n_cores)
 # #   # mclapply() should run with shared memory on *nix
 # #   names(bar_list) <- vars_to_plot
 # #   bar_list
@@ -104,7 +104,7 @@
 # data_f <- data.frame()  # Your data goes here
 # results_subdir <- "path/to/results"  # Ensure this directory exists
 # fact_cols <- c("SEXO", "OTHER_FACTOR")  # Replace with your factor column names
-# custom_palette <- c("red", "blue")  # Replace with your custom palette
+# fill_values <- c(group_a = "red", group_b = "blue")
 #
 # # Detect number of cores
 # num_cores <- detectCores() - 1
@@ -114,7 +114,7 @@
 # # Step 1: Generate bar plots in parallel
 # bar_list <- generate_bar_plot_list(vars_to_plot = fact_cols,
 #                                    data = data_f,
-#                                    custom_palette = custom_palette,
+#                                    fill_values = fill_values,
 #                                    n_cores = num_cores
 #                                    )
 # # ===

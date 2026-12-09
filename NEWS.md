@@ -2,6 +2,7 @@
 
 ## Development version
 
+- Breaking change (#425). Removed redundant interfaces. Replace `epi_eda_approved_rules()` with `epi_eda_cleaning_rules()`, `epi_stats_2x2_test()` with `epi_stats_contingency_2x2_test()`, `epi_stats_2x2_cols()` with `epi_stats_contingency_2x2_cols()`, and `epi_stats_2x2_all()` with `epi_stats_contingency_2x2_all()`. Replace `epi_plot_bar(custom_palette = c("red", "blue"))` with an explicit mapping such as `epi_plot_bar(fill_values = c(control = "red", intervention = "blue"))`; positional palette recycling has been removed. Previously serialised `epi_eda_approved_rules` objects retain value-safe `print()` and `str()` methods but remain non-executable.
 - Breaking change (#416). Removed `epi_clean_curp()` because its fixed century cutoff could return incorrect birth dates. Use `epi_clean_curp_audit(curp)$records$status` for local structural validity and `epi_clean_curp_audit(curp)$records$birth_date` for the derived date. The audit records also include `sex_code` and `birthplace_code` and omit the supplied CURP.
 
 ## 0.6.1

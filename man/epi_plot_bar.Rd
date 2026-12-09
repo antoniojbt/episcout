@@ -13,7 +13,6 @@ epi_plot_bar(
   guides_fill = "none",
   y_lab = "Count",
   x_lab = var_x,
-  custom_palette = NULL,
   fill_values = NULL,
   ...
 )
@@ -34,8 +33,6 @@ epi_plot_bar(
 \item{y_lab}{y-axis label. Default is 'Count'.}
 
 \item{x_lab}{x-axis label. Default is x_var.}
-
-\item{custom_palette}{Deprecated positional vector of fill colours. It is recycled for compatibility; use \code{fill_values} for a deterministic mapping.}
 
 \item{fill_values}{Optional exact fill mapping for categorical marks. Supply either a named vector whose names exactly match the displayed categories or an unnamed vector with one valid colour per displayed category in factor-level order. Values are never recycled.}
 

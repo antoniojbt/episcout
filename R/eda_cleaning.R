@@ -38,12 +38,6 @@ clean_rule_columns <- function() {
 #'   fields are rejected. Rows are returned in deterministic opaque-key order,
 #'   with list tokens in canonical order.
 #'
-#' @section Deprecated interface:
-#' `epi_eda_approved_rules()` is a temporary deprecated redirect to
-#' `epi_eda_cleaning_rules()` and will be removed in the next breaking release.
-#' It accepts only this six-field schema and returns `epi_eda_cleaning_rules`;
-#' the former eight-field schema is rejected rather than translated or stripped.
-#'
 #' @export
 epi_eda_cleaning_rules <- function(rules) {
   if (!is.data.frame(rules)) {
@@ -145,13 +139,6 @@ epi_eda_cleaning_rules <- function(rules) {
   row.names(rules) <- NULL
   class(rules) <- c("epi_eda_cleaning_rules", "data.frame")
   rules
-}
-
-#' @rdname epi_eda_cleaning_rules
-#' @export
-epi_eda_approved_rules <- function(rules) {
-  .Deprecated("epi_eda_cleaning_rules", package = "episcout")
-  epi_eda_cleaning_rules(rules)
 }
 
 clean_rule_tokens <- function(value) {
