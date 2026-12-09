@@ -21,7 +21,8 @@ dependencies:
   - r-foreach
   - r-future
   - r-ggplot2
-  - r-ggthemes
+  # Keep the local visual regression environment aligned with CI.
+  - r-ggthemes=6.0.0
   - r-hmisc
   - r-iterators
   - r-knitr

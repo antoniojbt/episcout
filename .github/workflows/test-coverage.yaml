@@ -47,6 +47,11 @@ jobs:
           extra-packages: any::covr, any::xml2, any::RPostgres
           needs: coverage
 
+      # The stored vdiffr SVGs use the ggthemes 6 visual defaults.
+      - name: Install the visual regression baseline
+        run: install.packages("https://cran.r-project.org/src/contrib/Archive/ggthemes/ggthemes_6.0.0.tar.gz", repos = NULL, type = "source")
+        shell: Rscript {0}
+
       - name: Test coverage
         run: |
           cov <- covr::package_coverage(
