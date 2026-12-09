@@ -47,7 +47,7 @@ test_that("epi_stats_prop_outcome computes proportion", {
       "d_time_cuts_prev",
       "T0"
     ),
-    "Proportion of deaths at T0: 1"
+    "Proportion with outcome at T0: 1"
   )
   expect_equal(res, 1)
 })
@@ -63,7 +63,7 @@ test_that("epi_stats_prop_outcome aligns events and denominator to the analysis 
 
   expect_output(
     res <- epi_stats_prop_outcome(df, "outcome", "window", "T0", round_dig = 4),
-    "Proportion of deaths at T0: 0.3333"
+    "Proportion with outcome at T0: 0.3333"
   )
   expect_equal(res, 0.3333)
 })
