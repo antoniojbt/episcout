@@ -8,6 +8,14 @@ Treat the user's stated end goal, required deliverables, and stop condition as t
 
 Never use package conventions, specifications, GitHub records, workflows, tests, snapshots, schemas, implementation constraints, or internal consistency to override a higher-priority instruction or silently alter that contract. If a higher-priority instruction requires a limit, surface the conflict; otherwise obtain the user's explicit agreement before changing the end goal.
 
+## Dependency version policy
+
+- Default every version requirement for dependencies, runtimes, actions, images, and development tools to an open-ended minimum written as `>=<minimum-version>`.
+- Apply this whenever the target syntax supports ranges, including manifests, install, setup and bootstrap commands, CI and container configuration, examples, and generated templates. Replace exact pins and upper bounds in any in-scope editable source; do not introduce `==`, `~=`, exact tags or revisions, or maximum-version caps.
+- Generated lockfiles may record exact resolved versions, but they do not override the `>=` requirement in their source manifests. If a required format cannot express a range, document that unavoidable exception and do not treat its exact selector as the repository's default policy.
+
+Published-release installation remains the default in the README; development installation is opt-in. GitHub action references, runner labels, Docker image tags and the R setup version selector cannot express `>=` ranges and are documented format exceptions. Preserve the established rendering stack for SVG snapshot consistency.
+
 ## Start here
 
 Consult `PROJECT_MAP.md` when current, then inspect the relevant functions, callers, tests, documentation, configuration, `scripts/`, and CI workflow before changing behaviour or adding a helper command. Treat `future/`, `archive/`, and `legacy/` as planning or historical evidence, not current package behaviour.
@@ -25,7 +33,7 @@ scripts/check-local.sh
 scripts/check-cran.sh
 ```
 
-Use `scripts/check-local.sh` before review. Use `scripts/check-cran.sh` for release-oriented or CRAN-sensitive changes. Focused tests may call `devtools::test()` through the wrapper with an explicit CRAN mirror.
+Use `scripts/check-local.sh` before review for package code, interfaces or executable documentation. For docs-only edits, review the diff, links and whitespace without running package tests. For dependency constraints and CI trigger changes that do not change package code, validate the changed YAML, dependency constraints and trigger selection; let PR CI exercise the package. Use `scripts/check-cran.sh` for release-oriented or CRAN-sensitive changes. Focused tests may call `devtools::test()` through the wrapper with an explicit CRAN mirror.
 
 ## Package conventions
 

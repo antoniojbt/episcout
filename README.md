@@ -104,3 +104,9 @@ The period-level QC report is distinct from the later EDA report: it documents t
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) for development and contribution instructions, [PROJECT_MAP.md](PROJECT_MAP.md) for implemented workflows and package locations, and use the canonical checks in `scripts/check-local.sh` and `scripts/check-cran.sh`. SVG visual snapshots are regression evidence for rendering only: they do not independently validate plot labels, ordering, denominators, scales, input semantics or accessibility. Report defects or propose changes through the [issue tracker](https://github.com/AntonioJBT/episcout/issues).
+
+### Dependency and CI policy
+
+Dependency constraints use open-ended minimum versions where supported. `environment.yml` requires PostgreSQL >=18 and PostGIS >=3.6. The default installation above deliberately uses the published release; development installation remains opt-in. GitHub action references, runner labels, Docker image tags and the R setup version selector do not express `>=` ranges. Their explicit selectors are format exceptions; the rendering job retains its established R and runner versions for SVG snapshot consistency.
+
+Both GitHub workflows skip changes confined to root Markdown files, Markdown checklists and planning notes under `future/`, and GitHub issue or pull-request templates. Package source, tests, dependencies, workflows, installed examples, generated help and executable vignettes still trigger CI, including when changed alongside documentation. For docs-only edits, review the diff, links and whitespace without running package tests.
