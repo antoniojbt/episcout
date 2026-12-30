@@ -1,22 +1,32 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
 on:
-  push:
-    branches: [main, master]
-    paths-ignore:
-      - "*.md"
-      - "checklists/*.md"
-      - "future/**/*.md"
-      - ".github/ISSUE_TEMPLATE/**"
-      - ".github/pull_request_template.md"
   pull_request:
-    branches: [main, master]
-    paths-ignore:
-      - "*.md"
-      - "checklists/*.md"
-      - "future/**/*.md"
-      - ".github/ISSUE_TEMPLATE/**"
-      - ".github/pull_request_template.md"
+    paths: &inputs
+      - '**'
+      - '!**/*.[mM][dD]'
+      - '!**/*.markdown'
+      - '!**/*.rst'
+      - '!**/*.adoc'
+      - '!**/*.asciidoc'
+      - '!**/README.txt'
+      - '!**/CHANGELOG.txt'
+      - '!**/TODOs.txt'
+      - '!**/AGENTS.txt'
+      - '!.github/ISSUE_TEMPLATE/*.yml'
+      - '!.github/ISSUE_TEMPLATE/*.yaml'
+      - '!.github/PULL_REQUEST_TEMPLATE/*.txt'
+      - 'inst/**'
+      - 'tests/**'
+      - 'vignettes/**'
+  push:
+    branches: [master]
+    paths: *inputs
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 name: test-coverage.yaml
 
